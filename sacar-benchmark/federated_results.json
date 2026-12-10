@@ -1,0 +1,71 @@
+{
+    "SB": {
+        "070ecb0a7754b0f5": null,
+        "57f3e7ac9227428e": {
+            "severity": 0.0,
+            "default_rate": 0.1505,
+            "n_accounts": 525
+        },
+        "9a1a07b50a9a6cf9": {
+            "severity": 11.2653,
+            "default_rate": 0.025,
+            "n_accounts": 519
+        },
+        "ba634c81d7acbe34": {
+            "severity": 0.0,
+            "default_rate": 0.0778,
+            "n_accounts": 514
+        },
+        "97ec3fca55b1043b": {
+            "severity": 0.0,
+            "default_rate": 0.0279,
+            "n_accounts": 537
+        }
+    },
+    "ELEVING": {
+        "5f96f4a8f90f4500": null,
+        "b29942bde3d35cb8": {
+            "severity": 1.6992,
+            "default_rate": 0.0791,
+            "n_accounts": 177
+        },
+        "5b02119fb5a1ba45": {
+            "severity": 0.2269,
+            "default_rate": 0.1197,
+            "n_accounts": 142
+        },
+        "804c25a5fba94cf3": {
+            "severity": 0.4922,
+            "default_rate": 0.2975,
+            "n_accounts": 158
+        },
+        "2ee85940f4def65a": {
+            "severity": 0.0,
+            "default_rate": 0.3376,
+            "n_accounts": 157
+        }
+    },
+    "SANTAM": {
+        "52316676d8130b25": null,
+        "217d711dd36156d2": {
+            "severity": 0.0059,
+            "default_rate": null,
+            "n_accounts": 0
+        },
+        "ccffc4862def5e8a": {
+            "severity": 0.0021,
+            "default_rate": null,
+            "n_accounts": 0
+        },
+        "22ad5f9bb10267fc": {
+            "severity": 0.0018,
+            "default_rate": null,
+            "n_accounts": 0
+        },
+        "670b90d6ebb1c973": {
+            "severity": 0.0051,
+            "default_rate": null,
+            "n_accounts": 0
+        }
+    }
+}

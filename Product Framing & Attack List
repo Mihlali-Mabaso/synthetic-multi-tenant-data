@@ -1,0 +1,146 @@
+# Decision Sheet Addendum — Product Framing & Attack List (Revision)
+
+**Status:** LOCKED (revision to Items 4 & 5)
+**Date:** 2026-11-27
+**Owners:** Mihlali (Builder) + Mpho (Partner)
+**Theme:** Power, Justice and the Governance of AI (SACAIR 2026, UKZN)
+**Supersedes:** the product framing implied by Items 2 & 4; the attack list in Item 4
+**Depends on:** Items 1–6 (all locked)
+
+---
+
+## Why this revision exists
+
+A challenge to the "sellable published benchmark" framing found three genuine gaps:
+
+1. **SMPC protects inputs, not outputs.** A validation service that allows unlimited queries of "is my default rate above the market?" can be binary-searched to recover the aggregate. Publication in disguise.
+2. **Insider subtraction.** In a three-party federation, each participant knows its own contribution and can subtract it from the total to infer the other two. k=10 governs borrowers, not institutional dominance. Two colluding parties expose the third.
+3. **"Sellable" is an assumption at three contributors.** Most segments don't overlap across a bank, an insurer and a microlender; the severity formulas differ by design; no buyer demand evidence exists.
+
+The correction does not require a rebuild. The privacy stack, three tenants, two benchmarks, and the three-configuration join test all stay. **What changes is the product framing, the output interface, and the attack list.**
+
+---
+
+## The revised product framing
+
+### Tier 1 (primary): benchmark-consistency validation service
+
+**What it is:** a participant submits its own segment's default rate or severity and receives a **three-valued result** (below / within range / above) plus a **coarse position indicator** (e.g., "bottom third", "middle", "top third"). **No numeric values are returned.**
+
+**Who buys it:** the risk team that needs "is my model out of line with peers?" for IFRS 9 calibration, model validation and regulator conversations — not peer data itself.
+
+**What protects it:**
+- The noised aggregate is generated **once per period**; validation queries are answered as **post-processing** of it. **No additional ε is consumed per query.**
+- A **query quota** mechanism limits the number of queries per participant per period. Without it, the oracle search attack recovers the aggregate.
+- Secure aggregation keeps individual contributions masked inside the aggregation boundary.
+
+**The technical detail that makes this cheap:** the comparison happens inside the aggregation boundary against the already-noised result. No new cryptographic protocol is needed. Secure aggregation is already a lightweight form of MPC; the validation service is a comparison layer on top of it.
+
+### Tier 2 (governed release): the published benchmark, not currently for sale
+
+**What it is:** the full cross-institution benchmark (default-rate band + loss-severity norm), released under **auditable governance rules**:
+- **Budget cap** — the ε ledger, visible, refuses when spent.
+- **Dominance check** — no single institution may contribute more than a set share of any published cell; cells exceeding it are suppressed.
+- **Participant veto** — any participant may veto a release.
+- **Pricing tilted toward small institutions** — Eleving pays less than Standard Bank; the small lender is not priced out of the product it needs.
+
+**The label on the tier-2 slide, verbatim:** *"Not currently for sale. Opens once contributors reach a threshold and a POPIA legal opinion is in hand."*
+
+**Why this tier exists in the demo:** it preserves the justice story. The validation path alone leaves capability with the large institutions that already hold data — a members' club. The governed-release layer is what makes the benchmark a public-good argument rather than a broker argument. Without it on screen, reviewers will read the publication path as a new data broker, and they will be right.
+
+### The one-line framing
+
+*"Validation first, governed release second. The validation service is what participants buy today; the governed benchmark is what the contributor base unlocks tomorrow."*
+
+---
+
+## The revised attack list
+
+The three configurations stay: **raw / k-only / full stack**. The goal changes from "proof that a sellable benchmark is safe" to **"evidence of the validation interface's resistance to attack."** Two attacks are added.
+
+### Existing attacks (unchanged)
+
+| # | Attack | Targets | Config where it succeeds | Config where it fails |
+|---|--------|---------|--------------------------|----------------------|
+| 1 | Linkage re-identification | Published cells vs external registry | Raw | Full stack |
+| 2 | Differencing | Two releases, subtracted | Raw; partially k-only | Full stack |
+
+### New attack 3 — Oracle threshold search
+
+**What it does:** query the validation service repeatedly with slightly different claimed values (or slightly different thresholds) and binary-search the boundary until the aggregate is recovered to arbitrary precision.
+
+**Why it matters:** this is the attack that makes SMPC-only validation unsafe. It is the direct answer to "isn't validation safer than publication?" — only if the query count and output granularity are capped.
+
+**What the demo shows:**
+- **Raw validation (no quota, no noise):** the attack recovers the segment aggregate within a few dozen queries. **Succeeds.**
+- **Noised but no quota:** slower, but still succeeds with enough queries. **Partially succeeds.**
+- **Full stack (noise + query quota + three-valued output):** the attack cannot converge; the three-valued output destroys the binary-search signal. **Fails.**
+
+**The quota is the demo moment:** show the ledger refusing the next query. That refusal is the proof.
+
+### New attack 4 — Insider subtraction (including two-party collusion)
+
+**What it does:** a participant subtracts its own known contribution from the published or validation-returned aggregate to infer the combined contribution of the other two. Two colluding participants subtract both their contributions and read the third directly.
+
+**Why it matters:** this closes the gap the external-attacker attacks leave open. k=10 governs borrowers; it does not protect against a single institution dominating a cell or two institutions colluding.
+
+**What the demo shows:**
+- **Raw aggregate, no dominance check:** one participant recovers the other two's combined value directly. **Succeeds.**
+- **k-only:** unchanged; k does not address institutional dominance. **Succeeds.**
+- **Full stack (noise + dominance check + participant veto):** the dominance check suppresses any cell where one participant exceeds the share cap; two-party collusion is defeated by the noise floor once the third's contribution is below the dominance threshold. **Fails.**
+
+**The dominance check is the new gate.** It is not the min-cell gate (k governs borrowers); it is a *contribution-share* gate. It must be on screen as a separate line of code, and it must be named in the A8 card.
+
+### The full attack matrix
+
+| Attack | Raw | k-only | Full stack |
+|--------|-----|--------|------------|
+| Linkage re-identification | Succeeds | Partially | Fails |
+| Differencing | Succeeds | Partially | Fails |
+| Oracle threshold search | Succeeds | Partially (noisy, no quota) | Fails (noise + quota + 3-valued output) |
+| Insider subtraction (1 party) | Succeeds | Succeeds | Fails (dominance check) |
+| Insider subtraction (2-party collusion) | Succeeds | Succeeds | Fails (noise floor + dominance check) |
+
+**The line on stage:** *"Four attacks, three configurations. The raw column is there so you can see the attacks work. The full-stack column is there so you can see what stops them. If we only showed the failures, you would be right to ask whether the attacks were too weak."*
+
+---
+
+## Wording changes (binding)
+
+| Old wording | New wording |
+|-------------|-------------|
+| "privacy proof" | **"privacy guarantee + empirical attack results"** — DP is a formal guarantee; attack tests are empirical evidence. Do not blur them under "proof." |
+| "sellable benchmark" (tier 1) | **"benchmark-consistency validation service"** |
+| "the product" | **"tier 1 (validation) / tier 2 (governed release)"** — never "the product" unqualified |
+| "data broker" (self-description) | **"governed release operator"** — and the broker question is answered by the governance rules, not denied |
+
+---
+
+## What this locks downstream
+
+| Artifact | Change |
+|----------|--------|
+| **A2 benchmark catalogue** | Two cards: validation service (tier 1) and governed release (tier 2, "not for sale"). Buyer named for each. |
+| **A6 DP + budget ledger** | Noised aggregate generated once per period; validation queries are post-processing, no extra ε. Query quota added to the ledger. |
+| **A7 publish gate** | Unchanged min-cell gate; **new dominance-check gate** added alongside it. Both must be visible as separate code. |
+| **A8 benchmark card** | Prints the dominance-check rule, the query quota, and the tier-1/tier-2 distinction. |
+| **A9 join test** | Four attacks, three configurations. Oracle search and insider subtraction added. Two new result rows in the table and chart. |
+| **A10 demo runner** | The quota-refusal moment is a demo beat. The dominance-check line is shown on screen. |
+| **A11 one-pager** | Tier 1 / tier 2 framing; "privacy guarantee + empirical attack results" wording; the broker question answered by the governance rules. |
+| **A12 scripts** | Both cuts use the four-attack matrix. The 90-second cut keeps linkage + differencing on screen; the 5-minute cut adds oracle search and insider subtraction. |
+
+---
+
+## The condition under which publication-first would still win
+
+The document that prompted this revision listed five conditions. **None of them hold for a three-tenant demo:** 5+ contributors per segment (no), buyer demand evidence (no), POPIA legal opinion (no), refresh-cycle budget cap (partially, via the ledger), clear selling entity and liability allocation (no). So the recommendation stands: **validation-first, governed release as tier 2.**
+
+This is written into the Decision Sheet so that if a reviewer asks "why not just sell the benchmark?", the answer is a printed condition list, not a shrug.
+
+---
+
+## Decision
+
+**LOCKED:** Product framing is validation-first, governed release second. Attack list is four attacks (linkage, differencing, oracle search, insider subtraction) across three configurations. Wording is "privacy guarantee + empirical attack results." Tier 2 is labelled "not currently for sale."
+
+Next: **Day 1, Stage 1 — `make_data.py`**, with the six items to Mpho (linkage_key, at-default balance, region_bucket, dual k-flags, loss-ratio arithmetic, registry income precision) and the revised attack list folded into the generator's test suite.
